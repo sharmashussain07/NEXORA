@@ -1,0 +1,13 @@
+pair_id,claim_a,claim_b,label
+same-04,"The storm damaged the eastern bridge.","The storm damaged the eastern bridge.","same"
+same-05,"The hospital opened a new clinic.","The hospital opened a new clinic.","same"
+same-06,"Scientists identified a new bacterial strain.","Scientists identified a new bacterial strain.","same"
+para-04,"The eastern bridge sustained storm damage.","High winds and rain damaged the bridge in the east.","paraphrase"
+para-05,"A new clinic began operating at the hospital.","The hospital has launched a new clinic.","paraphrase"
+para-06,"Researchers discovered a previously unknown bacteria.","A new bacterial strain was identified by scientists.","paraphrase"
+oppose-04,"The eastern bridge is safe.","The eastern bridge is unsafe.","opposing"
+oppose-05,"The new clinic is open.","The new clinic is not open.","opposing"
+oppose-06,"The scientist confirmed the bacterial strain.","The scientist rejected the claim of a bacterial strain.","opposing"
+unrel-04,"The storm damaged the eastern bridge.","A novel was published by a local author.","unrelated"
+unrel-05,"The hospital opened a new clinic.","The telescope observed a distant galaxy.","unrelated"
+unrel-06,"Scientists identified a new bacterial strain.","The museum added a Roman sculpture.","unrelated"

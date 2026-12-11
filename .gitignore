@@ -1,0 +1,59 @@
+# Python environments
+.venv/
+.venv-ml/
+venv/
+env/
+.python-version
+
+# Python caches and build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-shm
+*.db-wal
+backups/
+
+# Logs and temporary output
+*.log
+logs/
+tmp/
+temp/
+.cache/
+.huggingface/
+huggingface/
+.model-cache/
+*.tmp
+*.bak
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated local reports/screenshots
+.taste-skill/
+shots/
+NEXORA-investigation-*.md
+nexora-investigation-*.md

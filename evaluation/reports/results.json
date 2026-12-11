@@ -1,0 +1,175 @@
+{
+  "dataset": "evaluation/data/{train,dev,test}.csv",
+  "pair_count": 40,
+  "split_counts": {
+    "train": 12,
+    "dev": 12,
+    "test": 16
+  },
+  "test_category_counts": {
+    "same": 4,
+    "paraphrase": 4,
+    "opposing": 4,
+    "unrelated": 4
+  },
+  "evaluation_split": "test",
+  "thresholds": {
+    "tfidf_similarity": 0.45,
+    "tfidf_opposition": 0.1,
+    "semantic_similarity": 0.72,
+    "semantic_opposition": 0.45
+  },
+  "training_and_development": {
+    "training_pairs_used_for_tfidf_vocabulary": 12,
+    "development_pairs_reserved_for_threshold_review": 12,
+    "thresholds_tuned_on_test": false
+  },
+  "limitations": "This is a small, hand-authored dataset. Test metrics describe only these 16 held-out examples and do not establish real-world generalization. Sentence Transformer is a pretrained model; these examples are not used to train it or tune its thresholds.",
+  "tfidf_baseline": {
+    "accuracy": 0.75,
+    "precision_macro": 0.625,
+    "recall_macro": 0.75,
+    "f1_macro": 0.6666666666666666,
+    "classification_report": {
+      "same": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 4.0
+      },
+      "paraphrase": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 4.0
+      },
+      "opposing": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 4.0
+      },
+      "unrelated": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1-score": 0.6666666666666666,
+        "support": 4.0
+      },
+      "accuracy": 0.75,
+      "macro avg": {
+        "precision": 0.625,
+        "recall": 0.75,
+        "f1-score": 0.6666666666666666,
+        "support": 16.0
+      },
+      "weighted avg": {
+        "precision": 0.625,
+        "recall": 0.75,
+        "f1-score": 0.6666666666666666,
+        "support": 16.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4
+      ]
+    ]
+  },
+  "sentence_transformer": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "available": true,
+    "status": null,
+    "metrics": {
+      "accuracy": 0.875,
+      "precision_macro": 0.8999999999999999,
+      "recall_macro": 0.875,
+      "f1_macro": 0.861111111111111,
+      "classification_report": {
+        "same": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1-score": 0.8888888888888888,
+          "support": 4.0
+        },
+        "paraphrase": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1-score": 0.6666666666666666,
+          "support": 4.0
+        },
+        "opposing": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 4.0
+        },
+        "unrelated": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1-score": 0.8888888888888888,
+          "support": 4.0
+        },
+        "accuracy": 0.875,
+        "macro avg": {
+          "precision": 0.8999999999999999,
+          "recall": 0.875,
+          "f1-score": 0.861111111111111,
+          "support": 16.0
+        },
+        "weighted avg": {
+          "precision": 0.8999999999999999,
+          "recall": 0.875,
+          "f1-score": 0.861111111111111,
+          "support": 16.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          4
+        ]
+      ]
+    }
+  }
+}

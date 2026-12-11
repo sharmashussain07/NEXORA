@@ -1,0 +1,13 @@
+pair_id,claim_a,claim_b,label
+same-01,"The reservoir will close for ten days.","The reservoir will close for ten days.","same"
+same-02,"Metro officials confirmed the closure.","Metro officials confirmed the closure.","same"
+same-03,"The election was held on Tuesday.","The election was held on Tuesday.","same"
+para-01,"The reservoir is scheduled to be shut for ten days.","The reservoir closure will last ten days.","paraphrase"
+para-02,"Metro officials confirmed the closure.","The water board confirmed that the reservoir will shut.","paraphrase"
+para-03,"The election took place on Tuesday.","Voters went to the polls on Tuesday.","paraphrase"
+oppose-01,"The reservoir will close for ten days.","The reservoir will remain open for ten days.","opposing"
+oppose-02,"The water board confirmed the closure.","The water board denied that any closure was planned.","opposing"
+oppose-03,"The election was held on Tuesday.","No election was held on Tuesday.","opposing"
+unrel-01,"The reservoir will close for ten days.","A bakery won a regional award.","unrelated"
+unrel-02,"Metro officials confirmed the closure.","The football team plays at the stadium.","unrelated"
+unrel-03,"The election was held on Tuesday.","Mangoes are in season this summer.","unrelated"

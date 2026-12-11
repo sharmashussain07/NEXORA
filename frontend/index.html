@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f1efe8">
+  <title>NEXORA — Public information investigation</title>
+  <meta name="description" content="Investigate public information, examine relationships and review the evidence behind every finding.">
+  <meta property="og:title" content="NEXORA — Public information investigation">
+  <meta property="og:description" content="Investigate public information, examine relationships and review the evidence behind every finding.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="NEXORA home"><span class="brand-mark" aria-hidden="true"></span><span>NEXORA</span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#how-it-works">HOW IT WORKS</a>
+      <a href="#analysis">THE ANALYSIS</a>
+      <a href="#about">ABOUT</a>
+    </nav>
+    <a class="button button-dark header-action" href="#/app">OPEN NEXORA <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <div id="landing-view">
+      <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+        <div class="hero-topline mono"><span>PUBLIC INFORMATION / INVESTIGATION ENGINE</span><span>EST. FOR EVIDENCE REVIEW</span></div>
+        <div class="hero-content">
+          <div class="hero-wordmark" aria-hidden="true">NEXORA<span>.</span></div>
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="live-dot"></span> TRACE SOURCES. REVIEW RELATIONSHIPS.</p>
+            <h1 id="hero-title">SEE THE CONNECTIONS.<br><span>QUESTION THE CLAIMS.</span></h1>
+            <p class="hero-lede">Investigate public information, discover relationships and examine evidence across multiple sources.</p>
+            <div class="button-row">
+              <a class="button button-red" href="#/app">OPEN NEXORA <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="#analysis">EXPLORE THE SYSTEM <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <div class="hero-index mono" aria-hidden="true"><span>01</span><span>24° 00′ / RECORDS IN CONTEXT</span></div>
+        </div>
+        <div class="hero-rule" aria-hidden="true"></div>
+      </section>
+
+      <section class="network-section section-wrap" id="analysis" aria-labelledby="network-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow mono">01 / NETWORK EXPLORER</p>
+            <h2 id="network-title">A record is only<br>the beginning.</h2>
+          </div>
+          <p class="section-intro">Explore the latest saved investigation. Every node and connection shown here comes from its stored articles and analysis.</p>
+        </div>
+        <div class="network-frame">
+          <div class="frame-bar mono">
+            <span id="landing-case-label">LATEST INVESTIGATION</span>
+            <span id="landing-data-label">LOADING RECORDS</span>
+          </div>
+          <div id="landing-graph" class="graph-canvas landing-graph" role="img" aria-label="Relationship graph from the latest investigation"></div>
+          <div id="landing-empty" class="graph-empty" hidden>
+            <span class="empty-mark" aria-hidden="true">∅</span>
+            <p>No investigation records yet.</p>
+            <a class="text-link" href="#/app">START AN INVESTIGATION <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="graph-foot">
+            <div class="legend mono" aria-label="Network graph legend">
+              <span><i class="legend-node website"></i> WEBSITE</span>
+              <span><i class="legend-node article"></i> ARTICLE</span>
+              <span><i class="legend-node claim"></i> CLAIM</span>
+              <span><i class="legend-node entity"></i> ENTITY</span>
+              <span><i class="legend-line observed"></i> OBSERVED</span>
+              <span><i class="legend-line inferred"></i> INFERRED</span>
+            </div>
+            <a class="button button-outline" href="#/app">OPEN INVESTIGATION <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="problem-section section-wrap" id="how-it-works" aria-labelledby="problem-title">
+        <div class="problem-aside mono"><span>02 / WHY INVESTIGATE</span><span>PUBLIC SOURCES ONLY</span></div>
+        <div class="problem-main">
+          <h2 id="problem-title">INFORMATION<br>SPREADS. <span>CONNECTIONS</span><br>REMAIN HIDDEN.</h2>
+          <div class="problem-bottom">
+            <span class="red-slash" aria-hidden="true"></span>
+            <p>Repeated claims, shared references and publication timing can be difficult to compare across sources. NEXORA brings public records into one evidence-led workspace so investigators can inspect the links themselves.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="method-section section-wrap" aria-labelledby="method-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow mono">03 / METHOD</p>
+            <h2 id="method-title">Evidence before inference.</h2>
+          </div>
+          <p class="section-intro">A similarity or timing signal is a lead for review. It is not proof of truth, intent or coordination.</p>
+        </div>
+        <div class="method-grid">
+          <article class="method-card">
+            <span class="method-number mono">A / COLLECT</span>
+            <h3>Public records</h3>
+            <p>Collect article URLs from news search, configured feeds or a URL you provide.</p>
+          </article>
+          <article class="method-card">
+            <span class="method-number mono">B / CONNECT</span>
+            <h3>Visible relationships</h3>
+            <p>Inspect websites, articles, extracted claims, entities and observed references.</p>
+          </article>
+          <article class="method-card">
+            <span class="method-number mono">C / REVIEW</span>
+            <h3>Traceable findings</h3>
+            <p>Open the evidence behind a finding and review its method and limitations.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section section-wrap" id="about">
+        <div class="about-brand">NEXORA<span>.</span></div>
+        <div class="about-copy">
+          <p class="eyebrow mono">A DIGITAL FOOTPRINT INVESTIGATION ENGINE</p>
+          <p>NEXORA organizes publicly accessible information for human investigation. It does not label people or accounts as misinformation actors, and it does not decide whether a claim is true.</p>
+          <a class="button button-dark" href="#/app">START AN INVESTIGATION <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </div>
+
+    <div id="app-view" hidden>
+      <div class="app-topbar">
+        <div class="app-brand-lockup">
+          <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span>NEXORA</span></a>
+          <span class="app-divider" aria-hidden="true"></span>
+          <span class="mono app-context">INVESTIGATION WORKSPACE</span>
+        </div>
+        <div class="app-actions">
+          <label class="sr-only" for="investigation-select">Select investigation</label>
+          <select id="investigation-select" aria-label="Select investigation"><option value="">No investigations</option></select>
+          <button id="new-investigation-toggle" class="button button-outline" type="button" aria-expanded="false">NEW INVESTIGATION <span aria-hidden="true">＋</span></button>
+          <button id="demo-button" class="button button-outline" type="button">LOAD SYNTHETIC DEMO</button>
+          <button id="export-button" class="button button-dark" type="button" disabled>EXPORT REPORT <span aria-hidden="true">↓</span></button>
+          <a class="button button-text" href="#top">EXIT <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="app-shell">
+        <aside class="workspace-rail">
+          <p class="eyebrow mono">WORKSPACE INDEX</p>
+          <nav aria-label="Investigation sections">
+            <a href="#workspace-overview" class="rail-link active"><span>01</span> OVERVIEW</a>
+            <a href="#network-workspace" class="rail-link"><span>02</span> NETWORK</a>
+            <a href="#findings-section" class="rail-link"><span>03</span> FINDINGS</a>
+            <a href="#evidence-section" class="rail-link"><span>04</span> EVIDENCE</a>
+          </nav>
+          <div class="rail-note">
+            <span class="rail-line" aria-hidden="true"></span>
+            <p>Findings are investigative leads. Review the source evidence before drawing conclusions.</p>
+          </div>
+          <a class="back-link mono" href="#top">← BACK TO NEXORA</a>
+        </aside>
+
+        <div class="workspace-content">
+          <div id="app-status" class="status-line mono" role="status" aria-live="polite"></div>
+
+          <section class="create-panel" id="create-panel" hidden aria-labelledby="create-title">
+            <div class="panel-topline mono"><span>NEW CASE / 00</span><button id="close-create" class="icon-button" aria-label="Close new investigation form" type="button">×</button></div>
+            <h1 id="create-title">Start an investigation.</h1>
+            <form id="create-form" class="create-form">
+              <label for="new-title">Investigation title</label>
+              <input id="new-title" name="title" maxlength="200" placeholder="A short case title">
+              <label for="new-query">Topic or claim <span class="required-mark">REQUIRED</span></label>
+              <input id="new-query" name="query" minlength="3" maxlength="200" required placeholder="What are you investigating?">
+              <div class="form-pair">
+                <div><label for="date-from">From date</label><input id="date-from" name="date_from" type="date"></div>
+                <div><label for="date-to">To date</label><input id="date-to" name="date_to" type="date"></div>
+              </div>
+              <label for="seed-url">Starting public URL <span class="optional-mark">OPTIONAL</span></label>
+              <input id="seed-url" name="seed_url" type="url" maxlength="2000" placeholder="https://">
+              <label for="new-notes">Notes <span class="optional-mark">OPTIONAL</span></label>
+              <textarea id="new-notes" name="notes" rows="3" maxlength="5000"></textarea>
+              <button class="button button-red" type="submit">CREATE INVESTIGATION <span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+
+          <section class="workspace-overview" id="workspace-overview" aria-labelledby="workspace-title">
+            <div class="workspace-heading">
+              <div>
+                <p class="eyebrow mono"><span class="live-dot"></span> ACTIVE INVESTIGATION / <span id="case-id">NO CASE SELECTED</span></p>
+                <h1 id="workspace-title">Investigation workspace.</h1>
+                <p id="investigation-topic" class="investigation-topic">Create or select an investigation to begin.</p>
+              </div>
+              <span id="synthetic-badge" class="synthetic-badge mono" hidden>SYNTHETIC DEMO DATA</span>
+            </div>
+            <div class="collection-controls">
+              <button id="collect-button" class="button button-red" type="button" disabled>COLLECT PUBLIC ARTICLES <span aria-hidden="true">↗</span></button>
+              <div class="url-ingest">
+                <label class="sr-only" for="article-url">Public article URL</label>
+                <input id="article-url" type="url" inputmode="url" placeholder="Add a public article URL" maxlength="2000">
+                <button id="add-url-button" class="button button-dark" type="button" disabled>ADD URL <span aria-hidden="true">＋</span></button>
+              </div>
+              <div class="url-ingest bulk-ingest">
+                <label class="sr-only" for="article-url-list">Multiple public article URLs</label>
+                <textarea id="article-url-list" rows="2" maxlength="20000" placeholder="Add multiple public URLs, one per line"></textarea>
+                <button id="add-url-list-button" class="button button-outline" type="button" disabled>ADD URLs <span aria-hidden="true">＋</span></button>
+              </div>
+            </div>
+            <div class="metric-strip" aria-label="Investigation record counts">
+              <div class="metric"><span class="mono">ARTICLES</span><strong id="metric-articles">—</strong></div>
+              <div class="metric"><span class="mono">CLAIMS</span><strong id="metric-claims">—</strong></div>
+              <div class="metric"><span class="mono">WEBSITES</span><strong id="metric-websites">—</strong></div>
+              <div class="metric"><span class="mono">ENTITIES</span><strong id="metric-entities">—</strong></div>
+              <div class="metric"><span class="mono">FINDINGS</span><strong id="metric-findings">—</strong></div>
+            </div>
+          </section>
+
+          <section class="network-workspace" id="network-workspace" aria-labelledby="network-workspace-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">01 / OBSERVED + INFERRED</p><h2 id="network-workspace-title">Network explorer</h2></div>
+              <div class="graph-tools">
+                <label for="graph-filter" class="mono">SHOW</label>
+                <select id="graph-filter" aria-label="Filter network nodes">
+                  <option value="all">ALL RECORDS</option>
+                  <option value="articles">ARTICLES + WEBSITES</option>
+                  <option value="claims">CLAIMS + ARTICLES</option>
+                  <option value="entities">ENTITIES + ARTICLES</option>
+                  <option value="authors">AUTHORS + ACCOUNTS</option>
+                  <option value="communities">COMMUNITY COLORS</option>
+                </select>
+                <button id="fit-graph" class="icon-button" type="button" aria-label="Fit graph to view">FIT</button>
+              </div>
+            </div>
+            <div class="analysis-layout">
+              <div class="network-frame app-network-frame">
+                <div class="frame-bar mono"><span id="graph-case-label">INVESTIGATION GRAPH</span><span id="graph-count-label">NO RECORDS</span></div>
+                <div id="app-graph" class="graph-canvas app-graph" role="img" aria-label="Interactive network graph for the selected investigation"></div>
+                <div id="app-graph-empty" class="graph-empty"><span class="empty-mark" aria-hidden="true">∅</span><p>Select an investigation or collect public articles.</p></div>
+                <div class="graph-foot graph-foot-app">
+                  <div class="legend mono" aria-label="Network graph legend">
+                    <span><i class="legend-node website"></i> WEBSITE</span>
+                    <span><i class="legend-node article"></i> ARTICLE</span>
+                    <span><i class="legend-node claim"></i> CLAIM</span>
+                    <span><i class="legend-node entity"></i> ENTITY</span>
+                    <span><i class="legend-line observed"></i> OBSERVED</span>
+                    <span><i class="legend-line inferred"></i> INFERRED</span>
+                  </div>
+                  <div class="zoom-tools"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><button id="zoom-in" type="button" aria-label="Zoom in">＋</button></div>
+                </div>
+              </div>
+              <aside class="detail-panel" aria-labelledby="detail-title">
+                <div class="panel-topline mono"><span>RECORD INSPECTOR</span><span id="detail-kind">—</span></div>
+                <h3 id="detail-title">Select a graph item.</h3>
+                <div id="detail-content" class="detail-content"><p>Choose a node or relationship to view its record and supporting evidence.</p></div>
+              </aside>
+            </div>
+            <section class="community-panel" aria-labelledby="community-title">
+              <div class="section-heading compact-heading">
+                <div><p class="eyebrow mono">STRUCTURAL CLUSTERS / NOT COORDINATION LABELS</p><h3 id="community-title">Communities</h3></div>
+                <button id="refresh-communities" class="button button-outline" type="button" disabled>DETECT COMMUNITIES</button>
+              </div>
+              <label for="community-select" class="mono">INSPECT COMMUNITY</label>
+              <select id="community-select" aria-label="Select a graph community">
+                <option value="">No communities loaded</option>
+              </select>
+              <div id="community-results" class="detail-content" aria-live="polite">Community members will appear here.</div>
+            </section>
+          </section>
+
+          <section class="claim-compare-section" id="claim-compare-section" aria-labelledby="claim-compare-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">SEMANTIC CLAIM INTELLIGENCE</p><h2 id="claim-compare-title">Compare two claims</h2></div>
+            </div>
+            <div class="create-form">
+              <label for="stored-claim-left">Compare an extracted claim</label>
+              <select id="stored-claim-left"><option value="">Select a saved claim</option></select>
+              <label for="stored-claim-right">With another extracted claim</label>
+              <select id="stored-claim-right"><option value="">Select a saved claim</option></select>
+              <button id="embed-claims-button" class="button button-outline" type="button" disabled>GENERATE / REUSE SAVED EMBEDDINGS</button>
+              <label for="claim-left">First claim</label>
+              <textarea id="claim-left" rows="2" maxlength="1000"></textarea>
+              <label for="claim-right">Second claim</label>
+              <textarea id="claim-right" rows="2" maxlength="1000"></textarea>
+              <button id="compare-claims-button" class="button button-red" type="button">COMPARE CLAIMS</button>
+              <div id="claim-comparison-result" class="empty-row mono" aria-live="polite">SELECT SAVED CLAIMS OR ENTER TWO CLAIMS TO COMPARE</div>
+            </div>
+          </section>
+
+          <section class="temporal-section" id="temporal-section" aria-labelledby="temporal-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">TEMPORAL NULL MODEL / 1,000 SHUFFLES</p><h2 id="temporal-title">Publishing-time clustering</h2></div>
+              <button id="run-temporal-analysis" class="button button-outline" type="button" disabled>RUN 1,000-SHUFFLE TEST</button>
+            </div>
+            <div id="temporal-results" class="detail-content" aria-live="polite">Select an investigation and run the test. No result is inferred until the analysis is run.</div>
+            <canvas id="temporal-chart" width="720" height="260" aria-label="Histogram comparing observed temporal clustering with 1,000 shuffled results"></canvas>
+          </section>
+
+          <section class="coordination-section" id="coordination-section" aria-labelledby="coordination-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">INVESTIGATIVE SIGNALS / NOT A VERDICT</p><h2 id="coordination-title">Cross-source indicators</h2></div>
+              <button id="run-coordination-button" class="button button-outline" type="button" disabled>ANALYZE SIGNALS</button>
+            </div>
+            <div id="coordination-results" class="detail-content" aria-live="polite">No coordination analysis has been run. Repetition and timing require independent review.</div>
+          </section>
+
+          <section class="evaluation-section" id="evaluation-section" aria-labelledby="evaluation-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">HELD-OUT CLAIM EVALUATION</p><h2 id="evaluation-title">Evaluation reports</h2></div>
+              <button id="run-evaluation" class="button button-outline" type="button">RUN EVALUATION</button>
+            </div>
+            <div id="evaluation-results" class="detail-content" aria-live="polite">Run the 16-pair held-out test evaluation. Model metrics are reported only when the pretrained model is available.</div>
+          </section>
+
+          <section class="findings-section" id="findings-section" aria-labelledby="findings-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">02 / REVIEW REQUIRED</p><h2 id="findings-title">Analysis findings</h2></div>
+              <span class="mono panel-count" id="finding-count">0 RECORDS</span>
+            </div>
+            <div id="findings-list" class="findings-list">
+              <div class="empty-row mono">NO FINDINGS FOR THIS INVESTIGATION</div>
+            </div>
+            <p class="caution-note"><span aria-hidden="true">!</span> These indicators describe observed patterns. They do not prove misinformation or coordinated activity.</p>
+          </section>
+
+          <section class="evidence-section" id="evidence-section" aria-labelledby="evidence-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">03 / SOURCE RECORDS</p><h2 id="evidence-title">Evidence and timeline</h2></div>
+              <span class="mono panel-count" id="evidence-count">0 RECORDS</span>
+            </div>
+            <div id="evidence-list" class="evidence-list">
+              <div class="empty-row mono">COLLECTED SOURCE RECORDS WILL APPEAR HERE</div>
+            </div>
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">ACCOUNT RELATIONSHIPS</p><h3>Social posts and public accounts</h3></div>
+            </div>
+            <div id="social-post-list" class="evidence-list">
+              <div class="empty-row mono">NO SOCIAL POSTS IN THIS INVESTIGATION</div>
+            </div>
+          </section>
+          <section class="timeline-section" id="timeline-section" aria-labelledby="timeline-title">
+            <div class="section-heading compact-heading">
+              <div><p class="eyebrow mono">PUBLISHING TIMELINE</p><h2 id="timeline-title">Investigation timeline</h2></div>
+            </div>
+            <ol id="timeline-list" class="timeline-list">
+              <li class="empty-row mono">PUBLISHED ARTICLES WILL APPEAR HERE</li>
+            </ol>
+          </section>
+          <footer class="workspace-footer mono">
+            <span>NEXORA / PUBLIC INFORMATION INVESTIGATION</span>
+            <span>SIMILARITY IS NOT A VERDICT</span>
+            <a href="#top">BACK TO TOP ↑</a>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
