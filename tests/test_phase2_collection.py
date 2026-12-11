@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient
 from backend import db
-from backend.collectors import GdeltCollector, RssCollector
+from backend.collectors import GdeltCollector, RssCollector, normalize_datetime
 from backend.main import app
 import backend.core as core
 
@@ -63,6 +63,24 @@ class Phase2CollectionTests(unittest.TestCase):
         db.init_db()
         cls.client = TestClient(app)
 
+    def test_health_and_readiness_endpoints_do_not_load_model(self):
+        with patch.object(core, "_semantic_model", None), patch.object(core, "_semantic_error", None):
+            health = self.client.get("/health")
+            readiness = self.client.get("/ready")
+            status = self.client.get("/api/semantic/status")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(readiness.status_code, 200)
+        self.assertEqual(status.status_code, 200)
+        self.assertFalse(status.json()["loaded"])
+        self.assertTrue(status.json()["load_on_demand"])
+
+    def test_sqlite_busy_timeout_is_bounded(self):
+        with db.connect() as con:
+            timeout = con.execute("PRAGMA busy_timeout").fetchone()[0]
+            journal = con.execute("PRAGMA journal_mode").fetchone()[0]
+        self.assertGreaterEqual(timeout, 5000)
+        self.assertEqual(str(journal).lower(), "wal")
+
     def test_gdelt_successful_collection_normalizes_urls(self):
         with patch("backend.collectors.httpx.Client", FakeClient):
             FakeClient.responses = [
@@ -84,6 +102,15 @@ class Phase2CollectionTests(unittest.TestCase):
             "https://example.org/story?id=1",
         )
         self.assertEqual(result["errors"], [])
+
+    def test_gdelt_compact_datetime_and_empty_query_are_handled(self):
+        self.assertEqual(
+            normalize_datetime("20261211T120000Z"),
+            "2026-12-11T12:00:00+00:00",
+        )
+        result = GdeltCollector().search("   ", limit=1)
+        self.assertEqual(result["articles"], [])
+        self.assertIn("query is empty", result["errors"][0])
 
     def test_gdelt_retries_429_then_succeeds(self):
         with patch("backend.collectors.httpx.Client", FakeClient), \

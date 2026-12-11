@@ -31,6 +31,13 @@ class GdeltCollectionError(Exception):
 def normalize_datetime(value):
     if not value:
         return None
+    compact = str(value).strip()
+    if len(compact) >= 15 and "T" in compact:
+        try:
+            parsed = datetime.strptime(compact.replace("Z", ""), "%Y%m%dT%H%M%S")
+            return parsed.replace(tzinfo=timezone.utc).isoformat()
+        except (TypeError, ValueError):
+            pass
     try:
         parsed = parsedate_to_datetime(value)
         if parsed is not None:
@@ -62,6 +69,13 @@ class GdeltCollector:
             self._last_request = time.monotonic()
 
     def search(self, query, limit=None, date_from=None, date_to=None):
+        query = str(query or "").strip()
+        if not query:
+            return {
+                "articles": [],
+                "from_cache": False,
+                "errors": ["GDELT query is empty"],
+            }
         limit = max(1, min(limit or COLLECTION_MAX_RESULTS, 250))
         key_payload = {"query": query, "limit": limit, "date_from": date_from, "date_to": date_to}
         cache_key = "gdelt:" + hashlib.sha256(
@@ -163,7 +177,7 @@ class GdeltCollector:
                     )
                 retry_after = response.headers.get("Retry-After")
                 try:
-                    delay = float(retry_after) if retry_after else (2 ** attempt)
+                    delay = float(retry_after) if retry_after else (5 * (attempt + 1))
                 except (TypeError, ValueError):
                     delay = 2 ** attempt
                 logger.warning("GDELT rate limited; retrying in %.1f seconds", min(delay, 60))
@@ -188,13 +202,15 @@ class GdeltCollector:
                 )
             content_type = (response.headers.get("content-type") or "").lower()
             body = response.content
-            if not body and "json" not in content_type:
+            if "html" not in content_type and "text/plain" not in content_type:
                 try:
                     payload = response.json()
-                    if isinstance(payload, dict):
-                        return payload
-                except Exception:
-                    pass
+                except (json.JSONDecodeError, ValueError, UnicodeDecodeError):
+                    payload = None
+                if isinstance(payload, dict):
+                    return payload
+            if not body and "json" not in content_type:
+                raise GdeltCollectionError("GDELT returned an empty response")
             if not body:
                 raise GdeltCollectionError("GDELT returned an empty response")
             if len(body) > 8_000_000:

@@ -53,10 +53,20 @@ def check_public(url):
 def get(url):
     for _ in range(5):
         check_public(url)
-        with httpx.stream("GET", url, headers={"User-Agent": UA}, timeout=10) as r:
+        timeout = httpx.Timeout(connect=5.0, read=15.0, write=5.0, pool=5.0)
+        with httpx.stream(
+            "GET",
+            url,
+            headers={"User-Agent": UA},
+            timeout=timeout,
+            follow_redirects=True,
+        ) as r:
             if r.is_redirect:
                 url = urljoin(url, r.headers["location"]); continue
             r.raise_for_status()
+            content_type = (r.headers.get("content-type") or "").lower()
+            if content_type and "text/html" not in content_type and "text/plain" not in content_type:
+                raise ValueError("Unsupported article content type")
             body = b""
             for chunk in r.iter_bytes():
                 body += chunk
@@ -158,11 +168,17 @@ def get_semantic_model():
     return _semantic_model
 
 def semantic_status():
-    model = get_semantic_model()
+    model_loaded = _semantic_model if _semantic_model not in (None, False) else None
+    loaded = model_loaded is not None
+    available = loaded
+    if not loaded and _semantic_error:
+        available = False
     return {
         "model": SEMANTIC_MODEL,
-        "available": bool(model),
-        "error": None if model else _semantic_error,
+        "available": available,
+        "loaded": loaded,
+        "load_on_demand": True,
+        "error": None if loaded else _semantic_error,
         "tfidf_threshold": TFIDF_SIMILARITY_THRESHOLD,
         "tfidf_opposition_threshold": TFIDF_OPPOSITION_THRESHOLD,
         "semantic_threshold": SEMANTIC_THRESHOLD,

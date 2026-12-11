@@ -854,6 +854,7 @@ function wireControls() {
   }, { success: "SYNTHETIC DEMO LOADED" }));
 
   $("collect-button").addEventListener("click", () => perform(async () => {
+    setStatus("COLLECTING GDELT, RSS AND SAVED SOURCES…");
     const result = await api.collect(state.investigationId);
     await selectInvestigation(state.investigationId, false);
     const errors = Array.isArray(result.errors) ? result.errors : [];

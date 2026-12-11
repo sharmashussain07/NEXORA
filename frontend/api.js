@@ -10,13 +10,25 @@ export class ApiError extends Error {
 
 async function request(path, options = {}) {
   let response;
+  const controller = new AbortController();
+  const timeoutMs = options.timeout || 30000;
+  const timeoutId = window.setTimeout(
+    () => controller.abort(),
+    timeoutMs,
+  );
   try {
     response = await fetch(`${API_ROOT}${path}`, {
       headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}) },
       ...options,
+      signal: controller.signal,
     });
-  } catch {
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new ApiError("The request timed out. The source may be slow or unavailable; retry after a few seconds.");
+    }
     throw new ApiError("Cannot reach NEXORA. Check that the local backend is running.");
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   const contentType = response.headers.get("content-type") || "";
@@ -43,6 +55,7 @@ export const api = {
   collect: (id) => request(`/investigations/${encodeURIComponent(id)}/collect`, {
     method: "POST",
     body: JSON.stringify({}),
+    timeout: 90000,
   }),
   ingestUrl: (id, url) => request(`/investigations/${encodeURIComponent(id)}/ingest-url`, {
     method: "POST",

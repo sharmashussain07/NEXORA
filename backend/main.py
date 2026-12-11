@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from . import core
 from . import db
@@ -17,6 +18,28 @@ app = FastAPI(title="NEXORA")
 q = db.q
 now = db.now_iso
 db.init_db()
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "database": "initialized"}
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        db.q("SELECT 1")
+        semantic = core.semantic_status()
+        return {
+            "status": "ready",
+            "database": "ok",
+            "semantic_model": {
+                "loaded": semantic["loaded"],
+                "load_on_demand": True,
+            },
+        }
+    except Exception as exc:
+        raise HTTPException(503, f"Readiness check failed: {type(exc).__name__}")
 
 def save(inv, a):
     collected = now()
@@ -191,8 +214,8 @@ def update_investigation(inv: int, body: InvestigationUpdate):
     return db.update_investigation(inv, body.model_dump(exclude_unset=True))
 
 @app.post("/api/investigations/{inv}/collect")
-def collect(inv: int):
-    load(inv)
+async def collect(inv: int):
+    await run_in_threadpool(load, inv)
     investigation = db.get_investigation(inv)
     query = investigation["query"]
     db.update_investigation(inv, {"status": "collecting"})
@@ -209,7 +232,8 @@ def collect(inv: int):
     }
     gdelt = collectors.GdeltCollector()
     try:
-        gdelt_result = gdelt.search(
+        gdelt_result = await run_in_threadpool(
+            gdelt.search,
             query,
             limit=collectors.COLLECTION_MAX_RESULTS,
             date_from=investigation.get("date_from"),
@@ -229,10 +253,31 @@ def collect(inv: int):
     for article in gdelt_result["articles"]:
         url = article["canonical_url"]
         try:
-            ingested = core.ingest(url)
+            ingested = {
+                **article,
+                "text": article.get("text_excerpt") or article.get("title") or "",
+                "text_excerpt": article.get("text_excerpt") or article.get("title") or "",
+            }
+            try:
+                fetched = await run_in_threadpool(core.ingest, url)
+                ingested.update({
+                    key: fetched.get(key)
+                    for key in (
+                        "title", "text", "text_excerpt", "published",
+                        "published_at", "publisher", "author", "account_url",
+                        "links",
+                    )
+                    if fetched.get(key)
+                })
+            except Exception as fetch_exc:
+                ingested["ingestion_warning"] = (
+                    f"Article body unavailable; retained GDELT metadata: "
+                    f"{type(fetch_exc).__name__}: {fetch_exc}"
+                )
             ingested["publisher"] = ingested.get("publisher") or article.get("publisher")
             ingested["published_at"] = ingested.get("published_at") or article.get("published_at")
-            result = save(inv, ingested)
+            ingested["collected_at"] = db.now_iso()
+            result = await run_in_threadpool(save, inv, ingested)
             if result["saved"]:
                 saved += 1
                 source_results["gdelt"]["saved"] += 1
@@ -256,7 +301,11 @@ def collect(inv: int):
     rss_urls = list(dict.fromkeys(rss_urls))
     rss_article_count = 0
     if rss_urls:
-        rss_result = collectors.RssCollector().collect(rss_urls, query=query)
+        rss_result = await run_in_threadpool(
+            collectors.RssCollector().collect,
+            rss_urls,
+            query=query,
+        )
         source_results["rss"]["entries_found"] = rss_result["entries_found"]
         source_results["rss"]["entries_matched"] = rss_result["entries_matched"]
         source_results["rss"]["found"] = rss_result["entries_matched"]
@@ -265,7 +314,7 @@ def collect(inv: int):
         rss_article_count = len(rss_result["articles"])
         for article in rss_result["articles"]:
             try:
-                result = save(inv, article)
+                result = await run_in_threadpool(save, inv, article)
                 if result["saved"]:
                     saved += 1
                     source_results["rss"]["saved"] += 1
@@ -277,9 +326,9 @@ def collect(inv: int):
                 errors.append(message)
                 source_results["rss"]["errors"].append(message)
 
-    if saved and errors:
+    if (saved or duplicates) and errors:
         collection_status = "partial"
-    elif saved:
+    elif saved or duplicates:
         collection_status = "active"
     elif errors:
         collection_status = "collection_failed"
@@ -318,9 +367,11 @@ def collect(inv: int):
     }
 
 @app.post("/api/investigations/{inv}/ingest-url")
-def ingest_url(inv: int, body: Url):
-    load(inv)
-    try: result = save(inv, core.ingest(body.url))
+async def ingest_url(inv: int, body: Url):
+    await run_in_threadpool(load, inv)
+    try:
+        article = await run_in_threadpool(core.ingest, body.url)
+        result = await run_in_threadpool(save, inv, article)
     except Exception as e:
         db.add_audit(inv, "url_ingestion_failed", "api", {"url": body.url, "error": str(e)})
         raise HTTPException(400, str(e))
@@ -331,15 +382,16 @@ def ingest_url(inv: int, body: Url):
 
 
 @app.post("/api/investigations/{inv}/ingest-urls")
-def ingest_url_batch(inv: int, body: UrlBatch):
-    load(inv)
+async def ingest_url_batch(inv: int, body: UrlBatch):
+    await run_in_threadpool(load, inv)
     results = []
     saved = 0
     duplicates = 0
     errors = []
     for url in body.urls:
         try:
-            result = save(inv, core.ingest(url))
+            article = await run_in_threadpool(core.ingest, url)
+            result = await run_in_threadpool(save, inv, article)
             db.add_audit(inv, "duplicate_url_ignored" if result["duplicate"] else "url_ingested", "api", {
                 "url": url,
                 **result,
@@ -578,8 +630,11 @@ def investigation_graph(inv: int):
 
 
 @app.post("/api/claims/compare")
-def compare_claims(body: ClaimComparison):
-    vectors = core.generate_embeddings([body.left_claim, body.right_claim])
+async def compare_claims(body: ClaimComparison):
+    vectors = await run_in_threadpool(
+        core.generate_embeddings,
+        [body.left_claim, body.right_claim],
+    )
     semantic_score = None
     if vectors:
         semantic_score = core.cosine_similarity(vectors[0], vectors[1])
@@ -594,14 +649,14 @@ def compare_claims(body: ClaimComparison):
 
 
 @app.post("/api/investigations/{inv}/claims/embeddings")
-def generate_claim_embeddings(inv: int):
-    return ensure_claim_embeddings(inv)
+async def generate_claim_embeddings(inv: int):
+    return await run_in_threadpool(ensure_claim_embeddings, inv)
 
 
 @app.post("/api/investigations/{inv}/claims/compare")
-def compare_stored_claims(inv: int, body: StoredClaimComparison):
+async def compare_stored_claims(inv: int, body: StoredClaimComparison):
     claim_ids = {body.left_claim_id, body.right_claim_id}
-    ensure_claim_embeddings(inv, claim_ids)
+    await run_in_threadpool(ensure_claim_embeddings, inv, claim_ids)
     claims_by_id = {
         row["id"]: row
         for row in db.q(
